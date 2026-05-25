@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn German Basics</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1917;
+      --text2: #5a5955;
+      --text3: #9a9894;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --accent: #2d6a4f;
+      --accent-bg: #e8f5ee;
+      --accent-text: #1b4332;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16161a;
+        --surface: #1e1e24;
+        --surface2: #26262e;
+        --border: rgba(255,255,255,0.09);
+        --border2: rgba(255,255,255,0.16);
+        --text: #f0eee8;
+        --text2: #a09e98;
+        --text3: #68665e;
+        --accent: #52b788;
+        --accent-bg: #1b3a28;
+        --accent-text: #95d5b2;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .flag { font-size: 28px; }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    .score-badge {
+      margin-left: auto;
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border: 0.5px solid var(--border2);
+      border-radius: 20px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text2);
+      transition: all .15s;
+      font-family: inherit;
+    }
+
+    .tab:hover { background: var(--surface2); color: var(--text); }
+
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 500;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* SECTION TITLE */
+    .stitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+      margin-top: 2rem;
+    }
+    .stitle:first-child { margin-top: 0; }
+
+    /* VOCAB CARDS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 0.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      cursor: default;
+      transition: border-color .15s, transform .1s;
+      user-select: none;
+    }
+
+    .card:hover { border-color: var(--border2); transform: translateY(-1px); }
+
+    .card .de {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .card .en {
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .card .tip {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 5px;
+    }
+
+    .card .hidden {
+      filter: blur(5px);
+      transition: filter .2s;
+    }
+
+    .card:hover .hidden { filter: none; }
+
+    /* PHRASE BOX */
+    .phrase-box {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .phrase-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--border);
+      gap: 12px;
+      transition: background .12s;
+    }
+
+    .phrase-row:last-child { border-bottom: none; }
+    .phrase-row:hover { background: var(--surface2); }
+
+    .phrase-de { font-size: 14px; font-weight: 600; color: var(--text); }
+    .phrase-en { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .phrase-ctx { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-purple { background: #ede9fe; color: #5b21b6; }
+    .b-coral { background: #fee2e2; color: #991b1b; }
+
+    @media (prefers-color-scheme: dark) {
+      .b-blue { background: #1e3a5f; color: #93c5fd; }
+      .b-green { background: #14532d; color: #86efac; }
+      .b-amber { background: #451a03; color: #fcd34d; }
+      .b-purple { background: #2e1065; color: #c4b5fd; }
+      .b-coral { background: #450a0a; color: #fca5a5; }
+    }
+
+    /* NUMBERS */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .num-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .num-card .n { font-size: 20px; font-weight: 700; color: var(--text); }
+    .num-card .w { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+    /* COLORS */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 0.5rem;
+    }
+
+    .color-card {
+      border-radius: var(--radius-lg);
+      padding: 16px 10px;
+      text-align: center;
+      border: 0.5px solid rgba(0,0,0,0.1);
+    }
+
+    .color-card .cde { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .color-card .cen { font-size: 12px; opacity: .8; }
+
+    /* VERBS */
+    .verb-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .vbtn {
+      padding: 7px 14px;
+      border: 0.5px solid var(--border2);
+      border-radius: 20px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text2);
+      font-family: inherit;
+      transition: all .15s;
+    }
+
+    .vbtn:hover { background: var(--surface2); color: var(--text); }
+
+    .vbtn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 500;
+    }
+
+    .tip-box {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.7;
+    }
+
+    .tip-box strong { color: var(--text); font-weight: 600; }
+
+    .verb-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.5rem;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 0.5px solid var(--border);
+    }
+
+    .verb-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--surface2);
+      color: var(--text2);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .verb-table td {
+      padding: 10px 14px;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 14px;
+    }
+
+    .verb-table tr:last-child td { border-bottom: none; }
+    .verb-table .pron { color: var(--text2); font-size: 13px; }
+    .verb-table .trans { color: var(--text3); font-size: 12px; }
+
+    /* GENDER */
+    .gender-area {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .gender-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .gender-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .g-der { background: #dbeafe; color: #1e40af; }
+    .g-die { background: #fee2e2; color: #991b1b; }
+    .g-das { background: #dcfce7; color: #166534; }
+
+    @media (prefers-color-scheme: dark) {
+      .g-der { background: #1e3a5f; color: #93c5fd; }
+      .g-die { background: #450a0a; color: #fca5a5; }
+      .g-das { background: #14532d; color: #86efac; }
+    }
+
+    .gender-word { font-size: 15px; font-weight: 600; color: var(--text); }
+    .gender-en { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .gender-tip { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+    /* QUIZ */
+    .quiz-wrap {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* Name entry screen */
+    .name-screen { display: block; }
+    .name-screen h2 { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .name-screen p { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.6; }
+    .name-input-row { display: flex; gap: 10px; max-width: 360px; margin: 0 auto 12px; }
+    .name-input-row input {
+      flex: 1; padding: 11px 14px; border: 0.5px solid var(--border2);
+      border-radius: var(--radius); background: var(--surface2); color: var(--text);
+      font-size: 15px; font-family: inherit; outline: none;
+    }
+    .name-input-row input:focus { border-color: var(--accent); }
+    .name-input-row button {
+      padding: 11px 20px; border: none; border-radius: var(--radius);
+      background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: opacity .15s;
+    }
+    .name-input-row button:hover { opacity: .85; }
+    .quiz-total-note { font-size: 12px; color: var(--text3); }
+
+    /* Question screen */
+    .question-screen { display: none; }
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-player { font-size: 13px; color: var(--text2); font-weight: 500; }
+    .q-counter { font-size: 13px; color: var(--text3); }
+    .q-progress-wrap { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+    .q-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; width: 0%; }
+    .q-cat { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    .q-word { font-size: 38px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.2; }
+    .q-hint { font-size: 14px; color: var(--text2); margin-bottom: 2rem; }
+
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; text-align: left; }
+    .opt {
+      padding: 12px 16px; border: 0.5px solid var(--border2);
+      border-radius: var(--radius); background: transparent; cursor: pointer;
+      font-size: 14px; color: var(--text); font-family: inherit; transition: all .15s; line-height: 1.4;
+    }
+    .opt:hover:not(:disabled) { background: var(--surface2); border-color: var(--text); }
+    .opt.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+    @media (prefers-color-scheme: dark) {
+      .opt.correct { background: #14532d; border-color: #4ade80; color: #86efac; }
+      .opt.wrong { background: #450a0a; border-color: #f87171; color: #fca5a5; }
+    }
+
+    .q-next {
+      display: block; width: 100%; padding: 12px; border: 0.5px solid var(--border2);
+      border-radius: var(--radius); background: var(--surface2); cursor: pointer;
+      font-size: 15px; font-weight: 600; color: var(--text); font-family: inherit;
+      transition: background .15s; margin-top: 8px;
+    }
+    .q-next:hover { background: var(--border); }
+
+    .q-score-bar { display: flex; align-items: center; gap: 12px; margin-top: 1.25rem; justify-content: center; }
+    .q-score-text { font-size: 13px; color: var(--text2); }
+    .progress-track { flex: 1; max-width: 200px; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; width: 0%; }
+
+    /* Results screen */
+    .results-screen { display: none; }
+    .results-emoji { font-size: 52px; margin-bottom: 12px; }
+    .results-name { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+    .results-score { font-size: 56px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+    .results-of { font-size: 15px; color: var(--text2); margin-bottom: 1rem; }
+    .results-grade { display: inline-block; padding: 5px 18px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 1.5rem; }
+    .grade-s { background: #dcfce7; color: #166534; }
+    .grade-a { background: #dbeafe; color: #1e40af; }
+    .grade-b { background: #fef3c7; color: #92400e; }
+    .grade-c { background: #fee2e2; color: #991b1b; }
+    @media (prefers-color-scheme: dark) {
+      .grade-s { background: #14532d; color: #86efac; }
+      .grade-a { background: #1e3a5f; color: #93c5fd; }
+      .grade-b { background: #451a03; color: #fcd34d; }
+      .grade-c { background: #450a0a; color: #fca5a5; }
+    }
+    .results-breakdown {
+      background: var(--surface2); border-radius: var(--radius); padding: 14px 20px;
+      margin-bottom: 1.5rem; text-align: left; font-size: 13px; color: var(--text2); line-height: 2;
+    }
+    .results-breakdown span { color: var(--text); font-weight: 600; }
+    .results-restart {
+      display: block; width: 100%; padding: 12px; border: none; border-radius: var(--radius);
+      background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: opacity .15s;
+    }
+    .results-restart:hover { opacity: .85; }
+
+    /* MONTHS simple grid */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .month-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .month-card .mnum { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+    .month-card .mde { font-size: 14px; font-weight: 600; color: var(--text); }
+    .month-card .men { font-size: 12px; color: var(--text2); }
+
+    .g-der-h { color: #1e40af; }
+    .g-die-h { color: #991b1b; }
+    .g-das-h { color: #166534; }
+    @media (prefers-color-scheme: dark) {
+      .g-der-h { color: #93c5fd; }
+      .g-die-h { color: #fca5a5; }
+      .g-das-h { color: #86efac; }
+    }
+
+    .adj-opp-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .adj-opp-card .a1 { font-size: 14px; font-weight: 600; color: var(--text); }
+    .adj-opp-card .sep { color: var(--text3); font-size: 13px; }
+    .adj-opp-card .a2 { font-size: 14px; font-weight: 600; color: var(--text2); }
+    .adj-opp-card .en { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+    @media (max-width: 600px) {
+      .opts { grid-template-columns: 1fr; }
+      .q-word { font-size: 28px; }
+      header h1 { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="flag">🇩🇪</span>
+  <div>
+    <h1>Learn German Basics</h1>
+    <p>Vocabulary · Phrases · Verbs · Grammar · Quiz</p>
+  </div>
+  <div class="score-badge" id="header-score" style="display:none"></div>
+</header>
+
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('vocab',this)">Vocabulary</button>
+    <button class="tab" onclick="showTab('phrases',this)">Phrases</button>
+    <button class="tab" onclick="showTab('months',this)">Months</button>
+    <button class="tab" onclick="showTab('food',this)">Food</button>
+    <button class="tab" onclick="showTab('verbs',this)">Verbs</button>
+    <button class="tab" onclick="showTab('gender',this)">Gender</button>
+    <button class="tab" onclick="showTab('numbers',this)">Numbers</button>
+    <button class="tab" onclick="showTab('colors',this)">Colors</button>
+    <button class="tab" onclick="showTab('articles',this)">Articles</button>
+    <button class="tab" onclick="showTab('adjectives',this)">Adjectives</button>
+    <button class="tab" onclick="showTab('quiz',this)">🧠 Quiz</button>
+  </div>
+
+  <!-- VOCABULARY -->
+  <div id="vocab" class="section active">
+    <p class="stitle">Greetings — hover a card to reveal translation</p>
+    <div class="grid" id="greet-grid"></div>
+    <p class="stitle">Everyday words</p>
+    <div class="grid" id="every-grid"></div>
+    <p class="stitle">Days of the week</p>
+    <div class="grid" id="days-grid"></div>
+  </div>
+
+  <!-- PHRASES -->
+  <div id="phrases" class="section">
+    <p class="stitle">Common phrases — hover to reveal translation</p>
+    <div class="phrase-box" id="phrase-box"></div>
+  </div>
+
+  <!-- MONTHS -->
+  <div id="months" class="section">
+    <p class="stitle">Months of the year — die Monate</p>
+    <div class="month-grid" id="months-grid"></div>
+    <p class="stitle">Seasons — die Jahreszeiten</p>
+    <div class="grid" id="seasons-grid"></div>
+  </div>
+
+  <!-- FOOD -->
+  <div id="food" class="section">
+    <p class="stitle">Food &amp; drink — Essen und Trinken — hover to reveal</p>
+    <div class="grid" id="food-grid"></div>
+    <p class="stitle">At the restaurant — Im Restaurant</p>
+    <div class="phrase-box" id="resto-box"></div>
+  </div>
+
+  <!-- VERBS -->
+  <div id="verbs" class="section">
+    <p class="stitle">Common verbs — click a verb to see its conjugation</p>
+    <div class="verb-selector" id="verb-selector"></div>
+    <div class="tip-box">
+      German verbs change their ending based on the subject pronoun.
+      The standard pattern for regular verbs is:
+      <strong>-e &nbsp;·&nbsp; -st &nbsp;·&nbsp; -t &nbsp;·&nbsp; -en &nbsp;·&nbsp; -t &nbsp;·&nbsp; -en</strong>.
+      Irregular verbs like <strong>sein</strong> and <strong>haben</strong> must be memorised.
+    </div>
+    <table class="verb-table">
+      <thead>
+        <tr>
+          <th>Pronoun</th>
+          <th>German</th>
+          <th>English</th>
+        </tr>
+      </thead>
+      <tbody id="verb-body"></tbody>
+    </table>
+  </div>
+
+  <!-- GENDER -->
+  <div id="gender" class="section">
+    <div class="tip-box">
+      Every German noun has a grammatical gender: <strong>der</strong> (masculine),
+      <strong>die</strong> (feminine), or <strong>das</strong> (neuter). There are patterns,
+      but many must be memorised. Golden rule: <strong>always learn a noun with its article!</strong>
+    </div>
+    <p class="stitle">Der — masculine</p>
+    <div class="gender-area" id="der-grid"></div>
+    <p class="stitle">Die — feminine</p>
+    <div class="gender-area" id="die-grid"></div>
+    <p class="stitle">Das — neuter</p>
+    <div class="gender-area" id="das-grid"></div>
+  </div>
+
+  <!-- NUMBERS -->
+  <div id="numbers" class="section">
+    <p class="stitle">0 – 20</p>
+    <div class="num-grid" id="num-grid"></div>
+    <p class="stitle">Tens</p>
+    <div class="num-grid" id="tens-grid"></div>
+  </div>
+
+  <!-- COLORS -->
+  <div id="colors" class="section">
+    <p class="stitle">Colors — die Farben</p>
+    <div class="color-grid" id="color-grid"></div>
+  </div>
+
+  <!-- ARTICLES -->
+  <div id="articles" class="section">
+    <div class="tip-box">
+      German has <strong>three genders</strong> and <strong>four cases</strong>. The article changes depending on both.
+      Nominative = subject · Accusative = direct object · Dative = indirect object · Genitive = possession.
+    </div>
+    <p class="stitle">Definite articles — the (der / die / das)</p>
+    <div style="overflow-x:auto;margin-bottom:1.5rem">
+      <table class="verb-table" id="def-article-table">
+        <thead><tr><th>Case</th><th class="g-der-h">Masculine</th><th class="g-die-h">Feminine</th><th class="g-das-h">Neuter</th><th>Plural</th></tr></thead>
+        <tbody>
+          <tr><td class="pron">Nominative</td><td><strong>der</strong></td><td><strong>die</strong></td><td><strong>das</strong></td><td><strong>die</strong></td></tr>
+          <tr><td class="pron">Accusative</td><td><strong>den</strong></td><td><strong>die</strong></td><td><strong>das</strong></td><td><strong>die</strong></td></tr>
+          <tr><td class="pron">Dative</td><td><strong>dem</strong></td><td><strong>der</strong></td><td><strong>dem</strong></td><td><strong>den</strong></td></tr>
+          <tr><td class="pron">Genitive</td><td><strong>des</strong></td><td><strong>der</strong></td><td><strong>des</strong></td><td><strong>der</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stitle">Indefinite articles — a / an (ein / eine / ein)</p>
+    <div style="overflow-x:auto;margin-bottom:1.5rem">
+      <table class="verb-table">
+        <thead><tr><th>Case</th><th class="g-der-h">Masculine</th><th class="g-die-h">Feminine</th><th class="g-das-h">Neuter</th></tr></thead>
+        <tbody>
+          <tr><td class="pron">Nominative</td><td><strong>ein</strong></td><td><strong>eine</strong></td><td><strong>ein</strong></td></tr>
+          <tr><td class="pron">Accusative</td><td><strong>einen</strong></td><td><strong>eine</strong></td><td><strong>ein</strong></td></tr>
+          <tr><td class="pron">Dative</td><td><strong>einem</strong></td><td><strong>einer</strong></td><td><strong>einem</strong></td></tr>
+          <tr><td class="pron">Genitive</td><td><strong>eines</strong></td><td><strong>einer</strong></td><td><strong>eines</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stitle">Negative article — no / not a (kein / keine / kein)</p>
+    <div style="overflow-x:auto;margin-bottom:1.5rem">
+      <table class="verb-table">
+        <thead><tr><th>Case</th><th class="g-der-h">Masculine</th><th class="g-die-h">Feminine</th><th class="g-das-h">Neuter</th><th>Plural</th></tr></thead>
+        <tbody>
+          <tr><td class="pron">Nominative</td><td><strong>kein</strong></td><td><strong>keine</strong></td><td><strong>kein</strong></td><td><strong>keine</strong></td></tr>
+          <tr><td class="pron">Accusative</td><td><strong>keinen</strong></td><td><strong>keine</strong></td><td><strong>kein</strong></td><td><strong>keine</strong></td></tr>
+          <tr><td class="pron">Dative</td><td><strong>keinem</strong></td><td><strong>keiner</strong></td><td><strong>keinem</strong></td><td><strong>keinen</strong></td></tr>
+          <tr><td class="pron">Genitive</td><td><strong>keines</strong></td><td><strong>keiner</strong></td><td><strong>keines</strong></td><td><strong>keiner</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stitle">Quick examples — articles in context</p>
+    <div class="phrase-box" id="article-examples-box"></div>
+  </div>
+
+  <!-- ADJECTIVES -->
+  <div id="adjectives" class="section">
+    <div class="tip-box">
+      Adjectives placed <strong>before a noun</strong> must agree in gender, case and number. Adjectives used <strong>after sein</strong> (to be) don't change: <em>Der Mann ist groß.</em> — The man is tall.
+    </div>
+    <p class="stitle">Common adjectives — hover to reveal</p>
+    <div class="grid" id="adj-grid"></div>
+    <p class="stitle">Adjective endings after definite article (der/die/das)</p>
+    <div style="overflow-x:auto;margin-bottom:1.5rem">
+      <table class="verb-table">
+        <thead><tr><th>Case</th><th class="g-der-h">Masculine</th><th class="g-die-h">Feminine</th><th class="g-das-h">Neuter</th><th>Plural</th></tr></thead>
+        <tbody>
+          <tr><td class="pron">Nominative</td><td>-e</td><td>-e</td><td>-e</td><td>-en</td></tr>
+          <tr><td class="pron">Accusative</td><td>-en</td><td>-e</td><td>-e</td><td>-en</td></tr>
+          <tr><td class="pron">Dative</td><td>-en</td><td>-en</td><td>-en</td><td>-en</td></tr>
+          <tr><td class="pron">Genitive</td><td>-en</td><td>-en</td><td>-en</td><td>-en</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stitle">Adjective opposites — Gegensätze</p>
+    <div class="grid" id="adj-opposites-grid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section">
+    <div class="quiz-wrap">
+
+      <!-- Name entry -->
+      <div class="name-screen" id="name-screen">
+        <div style="font-size:40px;margin-bottom:12px">🇩🇪</div>
+        <h2>Ready to test your German?</h2>
+        <p>You'll get <strong id="total-q-display"></strong> questions drawn from all categories.<br>Enter your name to get started!</p>
+        <div class="name-input-row">
+          <input type="text" id="player-name-input" placeholder="Your name…" maxlength="30" onkeydown="if(event.key==='Enter')startQuiz()" />
+          <button onclick="startQuiz()">Start →</button>
+        </div>
+        <div class="quiz-total-note" id="name-error" style="color:#dc2626;min-height:18px"></div>
+      </div>
+
+      <!-- Question -->
+      <div class="question-screen" id="question-screen">
+        <div class="q-header">
+          <span class="q-player" id="q-player-name"></span>
+          <span class="q-counter" id="q-counter">Question 1 of 20</span>
+        </div>
+        <div class="q-progress-wrap"><div class="q-progress-fill" id="q-prog"></div></div>
+        <div class="q-cat" id="q-cat"></div>
+        <div class="q-word" id="q-word"></div>
+        <div class="q-hint" id="q-hint"></div>
+        <div class="opts" id="q-opts"></div>
+        <button class="q-next" id="q-next" onclick="nextQ()" style="display:none">Next question →</button>
+        <div class="q-score-bar">
+          <span class="q-score-text" id="q-score"></span>
+          <div class="progress-track"><div class="progress-fill" id="q-bar"></div></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-screen" id="results-screen">
+        <div class="results-emoji" id="results-emoji"></div>
+        <div class="results-name" id="results-name"></div>
+        <div class="results-score" id="results-score"></div>
+        <div class="results-of" id="results-of"></div>
+        <div class="results-grade" id="results-grade"></div>
+        <div class="results-breakdown" id="results-breakdown"></div>
+        <button class="results-restart" onclick="restartQuiz()">Play again →</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---- DATA ----
+const greetings = [
+  {de:'Hallo', en:'Hello', tip:'Universal greeting'},
+  {de:'Guten Morgen', en:'Good morning', tip:'Until noon'},
+  {de:'Guten Tag', en:'Good day', tip:'Formal, daytime'},
+  {de:'Guten Abend', en:'Good evening', tip:'After 6 pm'},
+  {de:'Gute Nacht', en:'Good night', tip:'Before bed'},
+  {de:'Auf Wiedersehen', en:'Goodbye (formal)', tip:''},
+  {de:'Tschüss', en:'Bye (informal)', tip:''},
+  {de:'Bitte', en:'Please / You\'re welcome', tip:'Two meanings!'},
+  {de:'Danke', en:'Thank you', tip:''},
+  {de:'Ja / Nein', en:'Yes / No', tip:''},
+  {de:'Entschuldigung', en:'Excuse me / Sorry', tip:''},
+  {de:'Wie geht\'s?', en:'How are you?', tip:'Informal'},
+];
+
+const everyday = [
+  {de:'das Wasser', en:'water', tip:''}, {de:'der Bahnhof', en:'train station', tip:''},
+  {de:'das Hotel', en:'hotel', tip:''}, {de:'die Straße', en:'street', tip:''},
+  {de:'die Stadt', en:'city', tip:''}, {de:'das Geld', en:'money', tip:''},
+  {de:'der Arzt', en:'doctor', tip:''}, {de:'die Apotheke', en:'pharmacy', tip:''},
+  {de:'der Flughafen', en:'airport', tip:''}, {de:'die Zeit', en:'time', tip:''},
+  {de:'das Haus', en:'house', tip:''}, {de:'der Zug', en:'train', tip:''},
+];
+
+const days = [
+  {de:'Montag', en:'Monday', tip:''}, {de:'Dienstag', en:'Tuesday', tip:''},
+  {de:'Mittwoch', en:'Wednesday', tip:''}, {de:'Donnerstag', en:'Thursday', tip:''},
+  {de:'Freitag', en:'Friday', tip:''}, {de:'Samstag', en:'Saturday', tip:''},
+  {de:'Sonntag', en:'Sunday', tip:''},
+];
+
+const months = [
+  {de:'Januar', en:'January'}, {de:'Februar', en:'February'}, {de:'März', en:'March'},
+  {de:'April', en:'April'}, {de:'Mai', en:'May'}, {de:'Juni', en:'June'},
+  {de:'Juli', en:'July'}, {de:'August', en:'August'}, {de:'September', en:'September'},
+  {de:'Oktober', en:'October'}, {de:'November', en:'November'}, {de:'Dezember', en:'December'},
+];
+
+const seasons = [
+  {de:'der Frühling', en:'Spring', tip:''},
+  {de:'der Sommer', en:'Summer', tip:''},
+  {de:'der Herbst', en:'Autumn', tip:''},
+  {de:'der Winter', en:'Winter', tip:''},
+];
+
+const food = [
+  {de:'das Brot', en:'bread', tip:''}, {de:'die Butter', en:'butter', tip:''},
+  {de:'der Käse', en:'cheese', tip:''}, {de:'das Fleisch', en:'meat', tip:''},
+  {de:'das Hühnchen', en:'chicken', tip:''}, {de:'der Fisch', en:'fish', tip:''},
+  {de:'das Gemüse', en:'vegetables', tip:''}, {de:'die Kartoffel', en:'potato', tip:''},
+  {de:'der Apfel', en:'apple', tip:''}, {de:'die Banane', en:'banana', tip:''},
+  {de:'die Milch', en:'milk', tip:''}, {de:'der Kaffee', en:'coffee', tip:''},
+  {de:'der Tee', en:'tea', tip:''}, {de:'das Bier', en:'beer', tip:''},
+  {de:'der Wein', en:'wine', tip:''}, {de:'der Zucker', en:'sugar', tip:''},
+  {de:'das Salz', en:'salt', tip:''}, {de:'das Ei', en:'egg', tip:''},
+];
+
+const phrases = [
+  {de:'Wie heißen Sie?', en:'What is your name? (formal)', ctx:'Formal introduction', badge:'b-blue', label:'formal'},
+  {de:'Wie heißt du?', en:'What is your name? (informal)', ctx:'Casual introduction', badge:'b-green', label:'informal'},
+  {de:'Ich heiße …', en:'My name is …', ctx:'Introducing yourself', badge:null},
+  {de:'Ich komme aus …', en:'I am from …', ctx:'Saying your origin', badge:null},
+  {de:'Wie viel kostet das?', en:'How much does that cost?', ctx:'Shopping', badge:'b-amber', label:'useful'},
+  {de:'Wo ist die Toilette?', en:'Where is the toilet?', ctx:'Essential!', badge:'b-amber', label:'useful'},
+  {de:'Können Sie mir helfen?', en:'Can you help me? (formal)', ctx:'Asking for help', badge:null},
+  {de:'Ich verstehe nicht.', en:'I don\'t understand.', ctx:'When confused', badge:null},
+  {de:'Sprechen Sie Englisch?', en:'Do you speak English?', ctx:'Getting by', badge:null},
+  {de:'Die Rechnung, bitte.', en:'The bill, please.', ctx:'At a restaurant', badge:'b-amber', label:'useful'},
+];
+
+const restoPhrases = [
+  {de:'Einen Tisch für zwei, bitte.', en:'A table for two, please.', ctx:'Arriving', badge:null},
+  {de:'Ich möchte … bestellen.', en:'I would like to order …', ctx:'Ordering', badge:null},
+  {de:'Was empfehlen Sie?', en:'What do you recommend?', ctx:'Asking advice', badge:null},
+  {de:'Ohne Fleisch, bitte.', en:'Without meat, please.', ctx:'Dietary needs', badge:'b-green', label:'diet'},
+  {de:'Es war sehr lecker!', en:'It was very delicious!', ctx:'Complimenting the food', badge:null},
+  {de:'Die Rechnung, bitte.', en:'The bill, please.', ctx:'Paying', badge:'b-amber', label:'useful'},
+];
+
+const verbs = [
+  {inf:'sein', en:'to be', rows:[
+    {pr:'ich', de:'bin', en:'I am'}, {pr:'du', de:'bist', en:'you are'},
+    {pr:'er/sie/es', de:'ist', en:'he/she/it is'}, {pr:'wir', de:'sind', en:'we are'},
+    {pr:'ihr', de:'seid', en:'you (pl.) are'}, {pr:'sie/Sie', de:'sind', en:'they / you (formal) are'},
+  ]},
+  {inf:'haben', en:'to have', rows:[
+    {pr:'ich', de:'habe', en:'I have'}, {pr:'du', de:'hast', en:'you have'},
+    {pr:'er/sie/es', de:'hat', en:'he/she/it has'}, {pr:'wir', de:'haben', en:'we have'},
+    {pr:'ihr', de:'habt', en:'you (pl.) have'}, {pr:'sie/Sie', de:'haben', en:'they / you (formal) have'},
+  ]},
+  {inf:'machen', en:'to do / make', rows:[
+    {pr:'ich', de:'mache', en:'I do'}, {pr:'du', de:'machst', en:'you do'},
+    {pr:'er/sie/es', de:'macht', en:'he/she/it does'}, {pr:'wir', de:'machen', en:'we do'},
+    {pr:'ihr', de:'macht', en:'you (pl.) do'}, {pr:'sie/Sie', de:'machen', en:'they / you (formal) do'},
+  ]},
+  {inf:'gehen', en:'to go', rows:[
+    {pr:'ich', de:'gehe', en:'I go'}, {pr:'du', de:'gehst', en:'you go'},
+    {pr:'er/sie/es', de:'geht', en:'he/she/it goes'}, {pr:'wir', de:'gehen', en:'we go'},
+    {pr:'ihr', de:'geht', en:'you (pl.) go'}, {pr:'sie/Sie', de:'gehen', en:'they / you (formal) go'},
+  ]},
+  {inf:'sprechen', en:'to speak', rows:[
+    {pr:'ich', de:'spreche', en:'I speak'}, {pr:'du', de:'sprichst', en:'you speak'},
+    {pr:'er/sie/es', de:'spricht', en:'he/she/it speaks'}, {pr:'wir', de:'sprechen', en:'we speak'},
+    {pr:'ihr', de:'sprecht', en:'you (pl.) speak'}, {pr:'sie/Sie', de:'sprechen', en:'they / you (formal) speak'},
+  ]},
+  {inf:'kommen', en:'to come', rows:[
+    {pr:'ich', de:'komme', en:'I come'}, {pr:'du', de:'kommst', en:'you come'},
+    {pr:'er/sie/es', de:'kommt', en:'he/she/it comes'}, {pr:'wir', de:'kommen', en:'we come'},
+    {pr:'ihr', de:'kommt', en:'you (pl.) come'}, {pr:'sie/Sie', de:'kommen', en:'they / you (formal) come'},
+  ]},
+  {inf:'essen', en:'to eat', rows:[
+    {pr:'ich', de:'esse', en:'I eat'}, {pr:'du', de:'isst', en:'you eat'},
+    {pr:'er/sie/es', de:'isst', en:'he/she/it eats'}, {pr:'wir', de:'essen', en:'we eat'},
+    {pr:'ihr', de:'esst', en:'you (pl.) eat'}, {pr:'sie/Sie', de:'essen', en:'they / you (formal) eat'},
+  ]},
+  {inf:'trinken', en:'to drink', rows:[
+    {pr:'ich', de:'trinke', en:'I drink'}, {pr:'du', de:'trinkst', en:'you drink'},
+    {pr:'er/sie/es', de:'trinkt', en:'he/she/it drinks'}, {pr:'wir', de:'trinken', en:'we drink'},
+    {pr:'ihr', de:'trinkt', en:'you (pl.) drink'}, {pr:'sie/Sie', de:'trinken', en:'they / you (formal) drink'},
+  ]},
+];
+
+const genderWords = {
+  der: [
+    {word:'Mann', en:'man', tip:'Male people → often der'},
+    {word:'Vater', en:'father', tip:'Male relatives → der'},
+    {word:'Bruder', en:'brother', tip:''},
+    {word:'Hund', en:'dog', tip:''},
+    {word:'Baum', en:'tree', tip:''},
+    {word:'Monat', en:'month', tip:'Most months → der'},
+    {word:'Beruf', en:'profession', tip:''},
+    {word:'Zug', en:'train', tip:''},
+  ],
+  die: [
+    {word:'Frau', en:'woman / wife', tip:'Female people → often die'},
+    {word:'Mutter', en:'mother', tip:'Female relatives → die'},
+    {word:'Schwester', en:'sister', tip:''},
+    {word:'Blume', en:'flower', tip:'-e ending → often die'},
+    {word:'Straße', en:'street', tip:'-e ending → often die'},
+    {word:'Schule', en:'school', tip:''},
+    {word:'Zeitung', en:'newspaper', tip:'-ung ending → always die'},
+    {word:'Stadt', en:'city', tip:''},
+  ],
+  das: [
+    {word:'Kind', en:'child', tip:'Diminutives (-chen, -lein) → das'},
+    {word:'Mädchen', en:'girl', tip:'-chen ending → always das'},
+    {word:'Buch', en:'book', tip:''},
+    {word:'Auto', en:'car', tip:'Most loanwords → das'},
+    {word:'Hotel', en:'hotel', tip:''},
+    {word:'Wasser', en:'water', tip:''},
+    {word:'Essen', en:'food / meal', tip:'Infinitives used as nouns → das'},
+    {word:'Land', en:'country', tip:''},
+  ],
+};
+
+const nums = [
+  [0,'null'],[1,'eins'],[2,'zwei'],[3,'drei'],[4,'vier'],[5,'fünf'],
+  [6,'sechs'],[7,'sieben'],[8,'acht'],[9,'neun'],[10,'zehn'],
+  [11,'elf'],[12,'zwölf'],[13,'dreizehn'],[14,'vierzehn'],[15,'fünfzehn'],
+  [16,'sechzehn'],[17,'siebzehn'],[18,'achtzehn'],[19,'neunzehn'],[20,'zwanzig'],
+];
+
+const tens = [
+  [30,'dreißig'],[40,'vierzig'],[50,'fünfzig'],[60,'sechzig'],
+  [70,'siebzig'],[80,'achtzig'],[90,'neunzig'],[100,'hundert'],
+];
+
+const colors = [
+  {de:'rot', en:'red', bg:'#C53030', text:'#fff'},
+  {de:'blau', en:'blue', bg:'#2B6CB0', text:'#fff'},
+  {de:'grün', en:'green', bg:'#276749', text:'#fff'},
+  {de:'gelb', en:'yellow', bg:'#B7791F', text:'#fff'},
+  {de:'orange', en:'orange', bg:'#C05621', text:'#fff'},
+  {de:'lila', en:'purple', bg:'#553C9A', text:'#fff'},
+  {de:'rosa', en:'pink', bg:'#B83280', text:'#fff'},
+  {de:'schwarz', en:'black', bg:'#1A202C', text:'#fff'},
+  {de:'weiß', en:'white', bg:'#EDF2F7', text:'#2D3748'},
+  {de:'grau', en:'grey', bg:'#718096', text:'#fff'},
+  {de:'braun', en:'brown', bg:'#7B341E', text:'#fff'},
+  {de:'gold', en:'gold', bg:'#975A16', text:'#fff'},
+];
+
+// ---- HELPERS ----
+function makeCards(items, el, showBlur = true) {
+  el.innerHTML = items.map(i => `
+    <div class="card">
+      <div class="de">${i.de}</div>
+      <div class="en${showBlur ? ' hidden' : ''}">${i.en}</div>
+      ${i.tip ? `<div class="tip">${i.tip}</div>` : ''}
+    </div>`).join('');
+  if (showBlur) {
+    el.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('mouseenter', () => c.querySelectorAll('.hidden').forEach(h => h.classList.remove('hidden')));
+    });
+  }
+}
+
+function makePhrasebox(el, data) {
+  el.innerHTML = data.map(p => `
+    <div class="phrase-row">
+      <div>
+        <div class="phrase-de">${p.de}</div>
+        <div class="phrase-en hidden">${p.en}</div>
+        ${p.ctx ? `<div class="phrase-ctx">${p.ctx}</div>` : ''}
+      </div>
+      ${p.badge ? `<span class="badge ${p.badge}">${p.label}</span>` : ''}
+    </div>`).join('');
+  el.querySelectorAll('.phrase-row').forEach(r => {
+    r.addEventListener('mouseenter', () => r.querySelectorAll('.hidden').forEach(h => h.classList.remove('hidden')));
+  });
+}
+
+// ---- RENDER ----
+makeCards(greetings, document.getElementById('greet-grid'));
+makeCards(everyday, document.getElementById('every-grid'));
+makeCards(days, document.getElementById('days-grid'));
+makePhrasebox(document.getElementById('phrase-box'), phrases);
+
+document.getElementById('months-grid').innerHTML = months.map((m, i) => `
+  <div class="month-card">
+    <div class="mnum">${i + 1}</div>
+    <div class="mde">${m.de}</div>
+    <div class="men">${m.en}</div>
+  </div>`).join('');
+
+makeCards(seasons, document.getElementById('seasons-grid'), false);
+makeCards(food, document.getElementById('food-grid'), true);
+makePhrasebox(document.getElementById('resto-box'), restoPhrases);
+
+// Verbs
+const vsel = document.getElementById('verb-selector');
+verbs.forEach((v, i) => {
+  const b = document.createElement('button');
+  b.className = 'vbtn' + (i === 0 ? ' active' : '');
+  b.innerHTML = `<strong>${v.inf}</strong> &nbsp;${v.en}`;
+  b.onclick = () => {
+    document.querySelectorAll('.vbtn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    showVerb(i);
+  };
+  vsel.appendChild(b);
+});
+
+function showVerb(i) {
+  document.getElementById('verb-body').innerHTML = verbs[i].rows.map(r => `
+    <tr>
+      <td class="pron">${r.pr}</td>
+      <td>${r.de}</td>
+      <td class="trans">${r.en}</td>
+    </tr>`).join('');
+}
+showVerb(0);
+
+// Gender
+['der', 'die', 'das'].forEach(g => {
+  document.getElementById(g + '-grid').innerHTML = genderWords[g].map(w => `
+    <div class="gender-card">
+      <span class="gender-pill g-${g}">${g}</span>
+      <div>
+        <div class="gender-word">${w.word}</div>
+        <div class="gender-en">${w.en}</div>
+        ${w.tip ? `<div class="gender-tip">${w.tip}</div>` : ''}
+      </div>
+    </div>`).join('');
+});
+
+// ---- ARTICLES DATA ----
+const articleExamples = [
+  {de:'Der Mann trinkt Kaffee.', en:'The man drinks coffee.', ctx:'Nominative · masculine'},
+  {de:'Ich sehe den Mann.', en:'I see the man.', ctx:'Accusative · masculine'},
+  {de:'Ich gebe dem Mann das Buch.', en:'I give the man the book.', ctx:'Dative · masculine'},
+  {de:'Die Frau liest ein Buch.', en:'The woman reads a book.', ctx:'Nominative · feminine'},
+  {de:'Er kauft eine Blume.', en:'He buys a flower.', ctx:'Accusative · feminine'},
+  {de:'Das Kind spielt.', en:'The child plays.', ctx:'Nominative · neuter'},
+  {de:'Ich habe kein Geld.', en:'I have no money.', ctx:'Accusative · neuter (kein)'},
+  {de:'Das ist das Haus meines Vaters.', en:'That is my father\'s house.', ctx:'Genitive · masculine'},
+];
+
+// ---- ADJECTIVES DATA ----
+const adjectives = [
+  {de:'groß', en:'big / tall', tip:''}, {de:'klein', en:'small / short', tip:''},
+  {de:'gut', en:'good', tip:''}, {de:'schlecht', en:'bad', tip:''},
+  {de:'schön', en:'beautiful / nice', tip:''}, {de:'hässlich', en:'ugly', tip:''},
+  {de:'schnell', en:'fast', tip:''}, {de:'langsam', en:'slow', tip:''},
+  {de:'jung', en:'young', tip:''}, {de:'alt', en:'old', tip:''},
+  {de:'neu', en:'new', tip:''}, {de:'warm', en:'warm', tip:''},
+  {de:'kalt', en:'cold', tip:''}, {de:'laut', en:'loud', tip:''},
+  {de:'leise', en:'quiet', tip:''}, {de:'stark', en:'strong', tip:''},
+  {de:'schwach', en:'weak', tip:''}, {de:'teuer', en:'expensive', tip:''},
+  {de:'billig', en:'cheap', tip:''}, {de:'schwer', en:'heavy / difficult', tip:''},
+  {de:'leicht', en:'light / easy', tip:''}, {de:'glücklich', en:'happy', tip:''},
+  {de:'traurig', en:'sad', tip:''}, {de:'müde', en:'tired', tip:''},
+];
+
+const adjOpposites = [
+  {a:'groß', b:'klein', en:'big ↔ small'},
+  {a:'gut', b:'schlecht', en:'good ↔ bad'},
+  {a:'schnell', b:'langsam', en:'fast ↔ slow'},
+  {a:'jung', b:'alt', en:'young ↔ old'},
+  {a:'neu', b:'alt', en:'new ↔ old'},
+  {a:'warm', b:'kalt', en:'warm ↔ cold'},
+  {a:'laut', b:'leise', en:'loud ↔ quiet'},
+  {a:'stark', b:'schwach', en:'strong ↔ weak'},
+  {a:'teuer', b:'billig', en:'expensive ↔ cheap'},
+  {a:'schwer', b:'leicht', en:'hard ↔ easy'},
+  {a:'glücklich', b:'traurig', en:'happy ↔ sad'},
+  {a:'schön', b:'hässlich', en:'beautiful ↔ ugly'},
+];
+
+// Article quiz items
+const articleQuizItems = [
+  {q:'Nominative masculine — definite article', a:'der', cat:'Articles', hint:'Which article?'},
+  {q:'Accusative masculine — definite article', a:'den', cat:'Articles', hint:'Which article?'},
+  {q:'Dative masculine — definite article', a:'dem', cat:'Articles', hint:'Which article?'},
+  {q:'Genitive masculine — definite article', a:'des', cat:'Articles', hint:'Which article?'},
+  {q:'Nominative feminine — definite article', a:'die', cat:'Articles', hint:'Which article?'},
+  {q:'Accusative feminine — definite article', a:'die', cat:'Articles', hint:'Which article?'},
+  {q:'Dative feminine — definite article', a:'der', cat:'Articles', hint:'Which article?'},
+  {q:'Nominative neuter — definite article', a:'das', cat:'Articles', hint:'Which article?'},
+  {q:'Dative neuter — definite article', a:'dem', cat:'Articles', hint:'Which article?'},
+  {q:'Nominative masculine — indefinite article', a:'ein', cat:'Articles', hint:'Which article?'},
+  {q:'Accusative masculine — indefinite article', a:'einen', cat:'Articles', hint:'Which article?'},
+  {q:'Nominative feminine — indefinite article', a:'eine', cat:'Articles', hint:'Which article?'},
+  {q:'Nominative neuter — indefinite article', a:'ein', cat:'Articles', hint:'Which article?'},
+  {q:'Dative masculine — indefinite article', a:'einem', cat:'Articles', hint:'Which article?'},
+  {q:'Dative feminine — indefinite article', a:'einer', cat:'Articles', hint:'Which article?'},
+];
+
+// ---- RENDER ARTICLES & ADJECTIVES ----
+makePhrasebox(document.getElementById('article-examples-box'), articleExamples.map(e => ({de:e.de, en:e.en, ctx:e.ctx, badge:null})));
+makeCards(adjectives, document.getElementById('adj-grid'), true);
+
+document.getElementById('adj-opposites-grid').innerHTML = adjOpposites.map(o => `
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="de" style="margin:0">${o.a}</span>
+      <span style="color:var(--text3);font-size:13px">↔</span>
+      <span style="font-size:15px;font-weight:600;color:var(--text2)">${o.b}</span>
+    </div>
+    <div class="en">${o.en}</div>
+  </div>`).join('');
+
+// Numbers & colors
+document.getElementById('num-grid').innerHTML = nums.map(([n, w]) =>
+  `<div class="num-card"><div class="n">${n}</div><div class="w">${w}</div></div>`).join('');
+document.getElementById('tens-grid').innerHTML = tens.map(([n, w]) =>
+  `<div class="num-card"><div class="n">${n}</div><div class="w">${w}</div></div>`).join('');
+document.getElementById('color-grid').innerHTML = colors.map(c =>
+  `<div class="color-card" style="background:${c.bg}">
+    <div class="cde" style="color:${c.text}">${c.de}</div>
+    <div class="cen" style="color:${c.text}">${c.en}</div>
+  </div>`).join('');
+
+// ---- QUIZ ----
+const allQ = [
+  ...greetings.map(i => ({q: i.de, a: i.en, cat: 'Greetings', hint: 'Translate to English'})),
+  ...greetings.map(i => ({q: i.en, a: i.de, cat: 'Greetings', hint: 'Translate to German'})),
+  ...everyday.map(i => ({q: i.de, a: i.en, cat: 'Vocabulary', hint: 'Translate to English'})),
+  ...food.map(i => ({q: i.de, a: i.en, cat: 'Food & drink', hint: 'Translate to English'})),
+  ...months.map(m => ({q: m.en, a: m.de, cat: 'Months', hint: 'Say it in German'})),
+  ...colors.map(c => ({q: c.en, a: c.de, cat: 'Colors', hint: 'Translate to German'})),
+  ...nums.slice(1, 15).map(([n, w]) => ({q: String(n), a: w, cat: 'Numbers', hint: 'What is this number in German?'})),
+  ...genderWords.der.map(w => ({q: 'der ' + w.word, a: w.en, cat: 'Gender', hint: 'Translate to English'})),
+  ...genderWords.die.map(w => ({q: 'die ' + w.word, a: w.en, cat: 'Gender', hint: 'Translate to English'})),
+  ...genderWords.das.map(w => ({q: 'das ' + w.word, a: w.en, cat: 'Gender', hint: 'Translate to English'})),
+  ...verbs.map(v => ({q: v.inf, a: v.en, cat: 'Verbs', hint: 'What does this verb mean?'})),
+  ...adjectives.map(a => ({q: a.de, a: a.en, cat: 'Adjectives', hint: 'Translate to English'})),
+  ...adjectives.map(a => ({q: a.en, a: a.de, cat: 'Adjectives', hint: 'Translate to German'})),
+  ...articleQuizItems,
+];
+
+const QUIZ_LENGTH = 20;
+let playerName = '', score = 0, qNum = 0, curA = '', answered = false;
+let quizPool = [], catStats = {};
+
+function shuffle(a) { return [...a].sort(() => Math.random() - .5); }
+
+// Show total on name screen once allQ is ready
+document.getElementById('total-q-display').textContent = QUIZ_LENGTH;
+
+function startQuiz() {
+  const inp = document.getElementById('player-name-input');
+  const err = document.getElementById('name-error');
+  playerName = inp.value.trim();
+  if (!playerName) { err.textContent = 'Please enter your name to continue.'; return; }
+  err.textContent = '';
+
+  score = 0; qNum = 0; catStats = {};
+  quizPool = shuffle(allQ).slice(0, QUIZ_LENGTH);
+
+  document.getElementById('name-screen').style.display = 'none';
+  document.getElementById('question-screen').style.display = 'block';
+  document.getElementById('q-player-name').textContent = '👤 ' + playerName;
+
+  const badge = document.getElementById('header-score');
+  badge.style.display = 'block';
+  badge.textContent = playerName + ': 0 / 0';
+
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  document.getElementById('q-next').style.display = 'none';
+  document.querySelectorAll('.opt').forEach(o => { o.classList.remove('correct', 'wrong'); o.disabled = false; });
+
+  const q = quizPool[qNum];
+  curA = q.a;
+
+  document.getElementById('q-counter').textContent = `Question ${qNum + 1} of ${QUIZ_LENGTH}`;
+  document.getElementById('q-prog').style.width = Math.round((qNum / QUIZ_LENGTH) * 100) + '%';
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-word').textContent = q.q;
+  document.getElementById('q-hint').textContent = q.hint;
+
+  const wrongs = shuffle(allQ.filter(x => x.a !== curA)).slice(0, 3).map(x => x.a);
+  const opts = shuffle([curA, ...wrongs]);
+
+  document.getElementById('q-opts').innerHTML = opts.map(o =>
+    `<button class="opt" onclick="checkAns(this)">${o}</button>`).join('');
+
+  updateScoreBar();
+}
+
+function checkAns(btn) {
+  if (answered) return;
+  answered = true;
+  const q = quizPool[qNum];
+  const cat = q.cat;
+  if (!catStats[cat]) catStats[cat] = {correct: 0, total: 0};
+  catStats[cat].total++;
+
+  const chosen = btn.textContent;
+  document.querySelectorAll('.opt').forEach(o => {
+    o.disabled = true;
+    if (o.textContent === curA) o.classList.add('correct');
+  });
+  if (chosen === curA) { score++; catStats[cat].correct++; }
+  else { btn.classList.add('wrong'); }
+
+  qNum++;
+  if (qNum >= QUIZ_LENGTH) {
+    document.getElementById('q-next').textContent = 'See my results →';
+  } else {
+    document.getElementById('q-next').textContent = 'Next question →';
+  }
+  document.getElementById('q-next').style.display = 'block';
+  updateScoreBar();
+}
+
+function nextQ() {
+  if (qNum >= QUIZ_LENGTH) { showResults(); return; }
+  loadQuestion();
+}
+
+function updateScoreBar() {
+  if (qNum === 0) return;
+  const answered_so_far = Math.min(qNum, QUIZ_LENGTH);
+  const pct = Math.round((score / answered_so_far) * 100);
+  document.getElementById('q-score').textContent = `${score} correct of ${answered_so_far} answered · ${pct}%`;
+  document.getElementById('q-bar').style.width = pct + '%';
+  document.getElementById('header-score').textContent = `${playerName}: ${score} / ${answered_so_far}`;
+}
+
+function showResults() {
+  document.getElementById('question-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  const pct = Math.round((score / QUIZ_LENGTH) * 100);
+  let emoji, gradeClass, gradeLabel;
+  if (pct >= 90) { emoji = '🏆'; gradeClass = 'grade-s'; gradeLabel = 'Ausgezeichnet! — Excellent!'; }
+  else if (pct >= 70) { emoji = '⭐'; gradeClass = 'grade-a'; gradeLabel = 'Sehr gut! — Very good!'; }
+  else if (pct >= 50) { emoji = '👍'; gradeClass = 'grade-b'; gradeLabel = 'Gut! — Good!'; }
+  else { emoji = '📚'; gradeClass = 'grade-c'; gradeLabel = 'Üben! — Keep practising!'; }
+
+  document.getElementById('results-emoji').textContent = emoji;
+  document.getElementById('results-name').textContent = playerName + '\'s result';
+  document.getElementById('results-score').textContent = score;
+  document.getElementById('results-of').textContent = `out of ${QUIZ_LENGTH} questions · ${pct}%`;
+  const gradeEl = document.getElementById('results-grade');
+  gradeEl.textContent = gradeLabel;
+  gradeEl.className = 'results-grade ' + gradeClass;
+
+  const breakdown = Object.entries(catStats).map(([cat, s]) =>
+    `<div>${cat}: <span>${s.correct} / ${s.total}</span></div>`).join('');
+  document.getElementById('results-breakdown').innerHTML =
+    `<div style="font-weight:600;color:var(--text);margin-bottom:6px">Score by category</div>${breakdown}`;
+
+  document.getElementById('header-score').textContent = `${playerName}: ${score} / ${QUIZ_LENGTH}`;
+}
+
+function restartQuiz() {
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('name-screen').style.display = 'block';
+  document.getElementById('player-name-input').value = playerName;
+  document.getElementById('header-score').style.display = 'none';
+}
+
+// ---- TAB SWITCHING ----
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
